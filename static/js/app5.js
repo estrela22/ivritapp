@@ -1,0 +1,4 @@
+(function(){try{var g=document.createElement('div');g.id='bgx';g.setAttribute('aria-hidden','true');g.innerHTML='<i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i>';
+for(var i=0;i<26;i++){var e=document.createElement('i');e.className='em';var z=3+Math.random()*7;e.style.cssText='left:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+(Math.random()*20)+'s;--dx:'+((Math.random()*14-7))+'vw';g.appendChild(e)}
+var L='אבגדהושלמנרת';for(var j=0;j<9;j++){var t=document.createElement('i');t.className='lt';t.textContent=L[j%L.length];t.style.cssText='left:'+(Math.random()*96)+'%;top:'+(60+Math.random()*60)+'%;--fs:'+(44+Math.random()*70)+'px;animation-duration:'+(38+Math.random()*40)+'s;animation-delay:-'+(Math.random()*50)+'s';g.appendChild(t)}
+document.body.insertBefore(g,document.body.firstChild)}catch(e){}})();
