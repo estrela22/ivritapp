@@ -23,6 +23,7 @@ Os testes conferem que a página abre, que todos os arquivos usados existem, que
 
 ## Publicar
 
+- **Cloudflare (Workers):** o `wrangler.jsonc` já aponta a pasta `static/`. Basta conectar o repositório; o comando de deploy padrão é `npx wrangler deploy`. Não precisa do Flask, porque o app é só arquivos estáticos.
 - **Com gunicorn** (Render, Railway, Heroku, etc.): o `Procfile` já está pronto.
 - **Com Docker:** `docker build -t ivritapp . && docker run -p 8000:8000 ivritapp`
 - O site precisa estar em **HTTPS** para o navegador oferecer "Instalar app" e para o modo offline funcionar.
@@ -31,7 +32,7 @@ Os testes conferem que a página abre, que todos os arquivos usados existem, que
 
 ```
 app.py                   servidor Flask (página, manifesto, service worker, /healthz)
-static/index.html        página do aplicativo
+static/index.html        página do aplicativo (esta pasta é a que vai para a hospedagem)
 static/css/app.css       estilos (tema marrom, dourado e branco)
 static/js/app1.js        lógica principal do app
 static/js/app2-5.js      efeitos, áudio e instalação

@@ -23,7 +23,7 @@ def test_index_serves_app(client):
 
 def test_every_asset_referenced_by_index_exists(client):
     html = client.get("/").get_data(as_text=True)
-    refs = re.findall(r'(?:src|href)="(/static/[^"]+)"', html)
+    refs = [r for r in re.findall(r'(?:src|href)="(/[^"#]+)"', html)]
     assert refs
     for ref in refs:
         assert client.get(ref).status_code == 200, ref

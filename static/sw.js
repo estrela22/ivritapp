@@ -1,11 +1,11 @@
 /* Service worker: guarda o aplicativo para abrir offline. */
-const CACHE = "hebraico-v1";
+const CACHE = "hebraico-v2";
 const SHELL = [
   "/", "/manifest.webmanifest",
-  "/static/css/app.css",
-  "/static/js/app1.js", "/static/js/app2.js", "/static/js/app3.js",
-  "/static/js/app4.js", "/static/js/app5.js", "/static/js/pwa.js",
-  "/static/icons/icon.svg", "/static/icons/icon-192.png", "/static/icons/icon-512.png",
+  "/css/app.css",
+  "/js/app1.js", "/js/app2.js", "/js/app3.js",
+  "/js/app4.js", "/js/app5.js", "/js/pwa.js",
+  "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
 ];
 
 self.addEventListener("install", (e) => {

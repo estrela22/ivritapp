@@ -14,7 +14,7 @@ VERSION = "1.0.0"
 
 
 def create_app() -> Flask:
-    app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="/static")
+    app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="")
     app.config["JSON_AS_ASCII"] = False
 
     @app.after_request
