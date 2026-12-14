@@ -1,0 +1,57 @@
+/* Aprendizado: revisão com modos, sessão de 5 minutos, painel de domínio e lembrete.
+ * Usa as cores do tema (marrom, dourado e branco). */
+:root { --lrn-gold: #e6c36a; --lrn-gold-2: #f6dd92; --lrn-gold-dk: #a9822f; --lrn-line: #4a3220; --lrn-card: #33200f; --lrn-ok: #9bc27c; --lrn-bad: #e58a73; }
+
+/* Modos da revisão */
+.lrn-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.lrn-chip {
+  min-height: 36px; padding: 0 12px; border-radius: 12px; cursor: pointer;
+  font: 800 13px/1 inherit; font-family: inherit; color: #f8efdc;
+  background: var(--lrn-card); border: 2px solid var(--lrn-line); border-bottom-width: 4px;
+  transition: transform .08s, background .15s, border-color .15s;
+}
+.lrn-chip:hover { border-color: var(--lrn-gold); }
+.lrn-chip:active { transform: translateY(2px); border-bottom-width: 2px; }
+.lrn-chip.on { background: var(--lrn-gold); color: #2a1a05; border-color: var(--lrn-gold-2) var(--lrn-gold-2) var(--lrn-gold-dk); }
+
+/* Carta da revisão */
+.lrn-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 190px; justify-content: center; }
+.lrn-prompt { font-size: 32px; font-weight: 700; line-height: 1.2; color: #f8efdc; }
+.lrn-mean { font-size: 22px; font-weight: 700; color: var(--lrn-gold-2); }
+.lrn-built { font-size: 52px; min-height: 72px; letter-spacing: 4px; color: #fff; }
+.lrn-sentence { font-size: 26px; line-height: 1.5; color: #fff; }
+.lrn-play { width: auto; padding: 0 28px; }
+.lrn-flag { padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+.lrn-flag.ok { background: rgba(155, 194, 124, .2); color: #d3f0bb; border: 1px solid var(--lrn-ok); }
+.lrn-flag.no { background: rgba(229, 138, 115, .18); color: #ffd9cf; border: 1px solid var(--lrn-bad); }
+.lrn-sen { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-top: 10px; }
+.lrn-own { margin: 8px 0 12px; }
+.lrn-own summary { cursor: pointer; color: var(--lrn-gold-2); font-weight: 700; padding: 8px 0; }
+.lrn-own .in { margin-top: 8px; }
+.btn.lrn-sug { outline: 3px solid var(--lrn-gold); outline-offset: 2px; animation: lrn-pulse 1.4s ease-in-out infinite; }
+@keyframes lrn-pulse { 50% { outline-color: rgba(230, 195, 106, .25); } }
+
+/* Sessão de 5 minutos */
+.lrn-quick { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-color: var(--lrn-gold) !important; }
+.lrn-quick-t { display: flex; flex-direction: column; min-width: 0; }
+.lrn-quick .btn { margin: 0; width: auto; padding: 0 26px; }
+.lrn-quickbar { margin: 4px 0 12px; }
+.lrn-quickbar .row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+
+/* Painel de domínio */
+.lrn-seg { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #1c1109; border: 2px solid var(--lrn-line); }
+.lrn-seg i { display: block; height: 100%; transition: width .6s cubic-bezier(.3, 1.2, .5, 1); }
+.lrn-seg .m, .lrn-legend .m { background: var(--lrn-gold); }
+.lrn-seg .l, .lrn-legend .l { background: #b9854a; }
+.lrn-seg .f, .lrn-legend .f { background: #6d5538; }
+.lrn-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; font-size: 14px; }
+.lrn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lrn-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.lrn-up { color: var(--lrn-ok); font-weight: 700; }
+.lrn-down { color: var(--lrn-bad); font-weight: 700; }
+.lrn-goal { margin-top: 10px; }
+.lrn-goal .row, .lrn-mastery .row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.lrn-weak { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.lrn-weakrow { display: flex; align-items: center; gap: 12px; background: var(--lrn-card); border: 2px solid var(--lrn-line); border-bottom-width: 4px; border-radius: 14px; padding: 8px 12px; }
+.lrn-weakrow .he { font-size: 26px; min-width: 70px; text-align: center; color: #fff; }
+.lrn-weakrow .mut { flex: 1; min-width: 0; }

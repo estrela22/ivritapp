@@ -8,6 +8,8 @@
  * Qualquer outra rota é servida pelos arquivos estáticos (pasta static/).
  */
 
+import { pushReady, validEndpoint, runReminders } from "./push.js";
+
 const COOKIE = "ivr_session";
 const SESSION_DAYS = 30;
 const MAX_PROGRESS_BYTES = 900_000; // limite de linha do D1 é 2 MB
@@ -134,6 +136,9 @@ async function ensureSchema(db) {
     db.prepare(
       "CREATE TABLE IF NOT EXISTS progress (user_id INTEGER NOT NULL, profile TEXT NOT NULL, data TEXT NOT NULL, client_updated INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, profile), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
     ),
+    db.prepare(
+      "CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id INTEGER NOT NULL, hour INTEGER NOT NULL, tz INTEGER NOT NULL, last_sent TEXT, created_at INTEGER NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
+    ),
   ]);
   schemaReady = true;
 }
@@ -158,7 +163,10 @@ async function handleApi(req, env) {
   const method = req.method;
 
   if (path === "/api/config" && method === "GET") {
-    return json({ googleClientId: ready(env) ? env.GOOGLE_CLIENT_ID : null });
+    return json({
+      googleClientId: ready(env) ? env.GOOGLE_CLIENT_ID : null,
+      vapidPublicKey: ready(env) && pushReady(env) ? env.VAPID_PUBLIC_KEY : null,
+    });
   }
   if (!ready(env)) return fail(503, "Conta Google ainda não configurada.");
   await ensureSchema(env.DB);
@@ -232,8 +240,31 @@ async function handleApi(req, env) {
     return fail(405, "Método não permitido.");
   }
 
+  if (path === "/api/push/subscribe" && method === "POST") {
+    if (!pushReady(env)) return fail(503, "Lembretes ainda não configurados.");
+    let b;
+    try { b = await req.json(); } catch { return fail(400, "Pedido inválido."); }
+    const hour = Number(b.hour), tz = Number(b.tz);
+    if (!validEndpoint(env, b.endpoint) || !Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(tz) || Math.abs(tz) > 14 * 60) return fail(400, "Dados inválidos.");
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM push_subs WHERE user_id = ?").bind(user.id).first();
+    if (count.n >= 10) return fail(400, "Muitos aparelhos com lembrete.");
+    await env.DB.prepare(
+      `INSERT INTO push_subs (endpoint, user_id, hour, tz, created_at) VALUES (?1, ?2, ?3, ?4, ?5)
+       ON CONFLICT(endpoint) DO UPDATE SET user_id = ?2, hour = ?3, tz = ?4`
+    ).bind(b.endpoint, user.id, hour, tz, Math.floor(Date.now() / 1000)).run();
+    return json({ ok: true });
+  }
+
+  if (path === "/api/push/unsubscribe" && method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return fail(400, "Pedido inválido."); }
+    await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?").bind(String(b.endpoint || ""), user.id).run();
+    return json({ ok: true });
+  }
+
   if (path === "/api/account" && method === "DELETE") {
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM push_subs WHERE user_id = ?").bind(user.id),
       env.DB.prepare("DELETE FROM progress WHERE user_id = ?").bind(user.id),
       env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
     ]);
@@ -254,5 +285,12 @@ export default {
       }
     }
     return env.ASSETS.fetch(req);
+  },
+
+  // Roda de hora em hora (cron em wrangler.jsonc): lembretes diários.
+  async scheduled(_event, env, ctx) {
+    if (!env.DB) return;
+    await ensureSchema(env.DB);
+    ctx.waitUntil(runReminders(env));
   },
 };

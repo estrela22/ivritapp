@@ -1,8 +1,10 @@
 /* Service worker: guarda o aplicativo para abrir offline. */
-const CACHE = "hebraico-v3";
+const CACHE = "hebraico-v4";
 const SHELL = [
   "/", "/manifest.webmanifest",
-  "/css/app.css",
+  "/css/app.css", "/css/learn.css",
+  "/js/learn/core.js", "/js/learn/sentences.js", "/js/learn/queue.js", "/js/learn/modes.js", "/js/learn/stats.js",
+  "/js/learn/review.js", "/js/learn/quick.js", "/js/learn/progress.js", "/js/learn/reminders.js",
   "/js/app1.js", "/js/app2.js", "/js/app3.js",
   "/js/app4.js", "/js/app5.js", "/js/account.js", "/js/pwa.js",
   "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
@@ -40,4 +42,23 @@ self.addEventListener("fetch", (e) => {
       return hit || net;
     })
   );
+});
+
+/* Lembrete diário (enviado pelo servidor). */
+self.addEventListener("push", (e) => {
+  e.waitUntil(self.registration.showNotification("Hora de estudar hebraico", {
+    body: "Cinco minutos já ajudam. Que tal uma sessão rápida?",
+    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "daily", data: { url: "/#rapido" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+    for (const c of list) {
+      try { await c.focus(); await c.navigate(url); return; } catch (_) {}
+    }
+    return self.clients.openWindow(url);
+  }));
 });

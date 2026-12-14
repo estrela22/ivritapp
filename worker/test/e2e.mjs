@@ -1,7 +1,7 @@
 // Teste de ponta a ponta: sobe o Worker local (wrangler dev) com um "Google" falso
 // (servidor de chaves JWKS próprio) e exercita login, progresso e exclusão da conta.
 import { spawn } from "node:child_process";
-import { generateKeyPairSync, createSign } from "node:crypto";
+import { generateKeyPairSync, createSign, createVerify } from "node:crypto";
 import http from "node:http";
 import assert from "node:assert/strict";
 
@@ -21,10 +21,19 @@ function token(over = {}, kid = "k1") {
   return `${h}.${p}.${b64u(s)}`;
 }
 
+// Lembrete: chaves VAPID de teste e um "serviço de push" falso que guarda o que recebe.
+const vapid = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const vj = vapid.publicKey.export({ format: "jwk" });
+const VAPID_PUB = Buffer.concat([Buffer.from([4]), Buffer.from(vj.x, "base64url"), Buffer.from(vj.y, "base64url")]).toString("base64url");
+const VAPID_PRIV = vapid.privateKey.export({ format: "jwk" }).d;
+const PUSH_PORT = 8789, pushes = [];
+const pushSrv = http.createServer((req, res) => { pushes.push({ url: req.url, auth: req.headers.authorization, ttl: req.headers.ttl }); res.statusCode = req.url.includes("morto") ? 410 : 201; res.end(); }).listen(PUSH_PORT);
+
 const jwks = http.createServer((_, res) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ keys: [jwk] })); }).listen(JWKS_PORT);
 const dev = spawn("npx", ["wrangler", "dev", "--local", "--port", String(PORT), "--persist-to", "/tmp/ivrit-e2e-state",
   "--var", `GOOGLE_CLIENT_ID:${CLIENT}`, "--var", "SESSION_SECRET:segredo-de-teste-com-bastante-entropia",
-  "--var", `GOOGLE_JWKS_URL:http://127.0.0.1:${JWKS_PORT}/certs`], { stdio: ["ignore", "pipe", "pipe"] });
+  "--var", `GOOGLE_JWKS_URL:http://127.0.0.1:${JWKS_PORT}/certs`,
+  "--var", `VAPID_PUBLIC_KEY:${VAPID_PUB}`, "--var", `VAPID_PRIVATE_KEY:${VAPID_PRIV}`, "--var", "ALLOW_INSECURE_PUSH:1", "--test-scheduled"], { stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
 
 async function waitUp() {
@@ -106,8 +115,62 @@ try {
     await api("/api/auth/google", { method: "POST", body: { credential: token() } });
     assert.equal((await api("/api/progress?profile=p1")).body.data, null);
   });
+
+  /* ---------- lembrete diário ---------- */
+  const hourNow = () => new Date().getUTCHours();
+  const runCron = () => fetch(`${BASE}/cdn-cgi/handler/scheduled`).then((r) => r.text());
+  const ep = (n) => `http://127.0.0.1:${PUSH_PORT}/push/${n}`;
+  await t("config traz a chave pública do lembrete", async () => assert.equal((await api("/api/config")).body.vapidPublicKey, VAPID_PUB));
+  await t("lembrete exige login", async () => { cookie = ""; assert.equal((await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("a"), hour: 20, tz: 180 } })).status, 401); });
+  await api("/api/auth/google", { method: "POST", body: { credential: token() } });
+  await t("lembrete recusa endereço e dados inválidos", async () => {
+    for (const body of [{ endpoint: "http://evil.example/x", hour: 20, tz: 0 }, { endpoint: ep("a"), hour: 25, tz: 0 }, { endpoint: ep("a"), hour: 20, tz: 99999 }, { endpoint: "lixo", hour: 20, tz: 0 }])
+      assert.equal((await api("/api/push/subscribe", { method: "POST", body })).status, 400);
+  });
+  await t("sem progresso de hoje, o cron envia o aviso com VAPID válido", async () => {
+    assert.equal((await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("ana"), hour: hourNow(), tz: 0 } })).status, 200);
+    pushes.length = 0; await runCron();
+    assert.equal(pushes.length, 1);
+    const m = /^vapid t=([^,]+), k=(.+)$/.exec(pushes[0].auth); assert.ok(m, "cabeçalho Authorization");
+    assert.equal(m[2], VAPID_PUB);
+    const [h, p, sig] = m[1].split(".");
+    assert.equal(JSON.parse(Buffer.from(h, "base64url")).alg, "ES256");
+    const claims = JSON.parse(Buffer.from(p, "base64url"));
+    assert.equal(claims.aud, `http://127.0.0.1:${PUSH_PORT}`);
+    assert.ok(claims.exp > Date.now() / 1000);
+    const ok = createVerify("SHA256").update(`${h}.${p}`).verify({ key: vapid.publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(sig, "base64url"));
+    assert.ok(ok, "assinatura do JWT");
+  });
+  await t("no mesmo dia não envia de novo", async () => { pushes.length = 0; await runCron(); assert.equal(pushes.length, 0); });
+  await t("quem já estudou hoje não é avisado", async () => {
+    const hoje = new Date().toISOString().slice(0, 10);
+    await api("/api/progress?profile=p1", { method: "PUT", body: { data: JSON.stringify({ done: { [hoje]: ["revisao"] } }), clientUpdated: 9e12 } });
+    await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("estudou"), hour: hourNow(), tz: 0 } });
+    pushes.length = 0; await runCron();
+    assert.equal(pushes.filter((p) => p.url.includes("estudou")).length, 0);
+  });
+  await t("horário diferente não envia", async () => {
+    await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("outra-hora"), hour: (hourNow() + 5) % 24, tz: 0 } });
+    pushes.length = 0; await runCron(); assert.equal(pushes.filter((p) => p.url.includes("outra-hora")).length, 0);
+  });
+  await t("assinatura morta (410) é apagada", async () => {
+    await api("/api/progress?profile=p1", { method: "PUT", body: { data: "{}", clientUpdated: 9e12 + 1 } });
+    await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("morto"), hour: hourNow(), tz: 0 } });
+    pushes.length = 0; await runCron();
+    assert.equal(pushes.filter((p) => p.url.includes("morto")).length, 1);
+    pushes.length = 0; await runCron();
+    assert.equal(pushes.filter((p) => p.url.includes("morto")).length, 0, "não tenta de novo");
+  });
+  await t("desativar apaga a assinatura", async () => {
+    assert.equal((await api("/api/push/unsubscribe", { method: "POST", body: { endpoint: ep("ana") } })).status, 200);
+  });
+  await t("excluir conta apaga os lembretes", async () => {
+    await api("/api/push/subscribe", { method: "POST", body: { endpoint: ep("final"), hour: hourNow(), tz: 0 } });
+    assert.equal((await api("/api/account", { method: "DELETE" })).status, 200);
+    pushes.length = 0; await runCron(); assert.equal(pushes.length, 0);
+  });
 } finally {
-  dev.kill("SIGTERM"); jwks.close();
+  dev.kill("SIGTERM"); jwks.close(); pushSrv.close();
 }
 console.log(failed ? `\n${failed} teste(s) falharam` : "\nTodos os testes passaram");
 process.exit(failed ? 1 : 0);

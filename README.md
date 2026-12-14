@@ -35,6 +35,8 @@ O app roda como um **Cloudflare Worker** que serve a pasta `static/` e a API em 
 
 Enquanto `GOOGLE_CLIENT_ID` e `SESSION_SECRET` não estiverem configurados, o app funciona normalmente, só sem o botão de conta. O progresso fica no aparelho.
 
+5. **Lembrete diário (opcional):** rode `node scripts/vapid.mjs`. Cole a chave pública em `VAPID_PUBLIC_KEY` no `wrangler.jsonc`, troque o e-mail em `VAPID_SUBJECT` e crie o segredo `VAPID_PRIVATE_KEY` com a chave privada. O cron de hora em hora já está configurado.
+
 ### Como funciona a conta
 
 - O botão do Google devolve um token; o Worker confere assinatura, emissor, destinatário e validade, e **cria a conta no primeiro acesso**.
@@ -42,11 +44,16 @@ Enquanto `GOOGLE_CLIENT_ID` e `SESSION_SECRET` não estiverem configurados, o ap
 - O progresso de cada perfil é salvo na conta automaticamente. Se dois aparelhos divergirem, vale o mais recente.
 - Em Perfil > Conta Google é possível sair ou excluir a conta e todos os dados salvos na nuvem.
 
+### Lembrete diário
+
+Em Perfil > Lembrete diário a pessoa escolhe o horário e ativa a notificação (precisa estar logada). De hora em hora o Worker avisa quem está no horário escolhido e **ainda não estudou naquele dia**. O toque no aviso abre a sessão de 5 minutos. No iPhone, o app precisa estar instalado na tela inicial.
+
 ### Testar a API localmente
 
 ```bash
 npm install
-npm run test:e2e     # sobe o Worker local com um "Google" falso e roda 21 verificações
+npm test             # lógica de aprendizado (fila, modos, frases, estatísticas)
+npm run test:e2e     # sobe o Worker local com um "Google" e um serviço de push falsos e roda 31 verificações
 ```
 
 Para rodar o site com a API no computador: `npx wrangler dev` (use `--var GOOGLE_CLIENT_ID:... --var SESSION_SECRET:...`).
@@ -54,6 +61,14 @@ Para rodar o site com a API no computador: `npx wrangler dev` (use `--var GOOGLE
 ## Servidor Flask (opcional)
 
 O `app.py` serve só o app estático, sem conta nem banco. Serve para rodar em qualquer hospedagem Python (`Procfile` e `Dockerfile` incluídos).
+
+## Como o aprendizado funciona
+
+- **Revisão com modos:** no modo Automático a carta fica mais difícil conforme você a domina: hebraico → português, depois frase com lacuna ou só áudio, depois português → hebraico e montar a palavra com letras. Também dá para fixar um modo.
+- **Fila intercalada:** a revisão mistura cartas difíceis, estáveis e novas, em vez de agrupar por tipo.
+- **Frases:** a resposta mostra uma frase com a palavra quando ela aparece nos diálogos ou leituras do app. A pessoa também pode escrever a própria frase.
+- **Sessão de 5 minutos:** até 8 cartas misturadas e até 2 palavras novas, na aba Hoje.
+- **Seu domínio:** na aba Baralho: dominadas, em estudo e novas, acertos da semana, próxima meta e as palavras que mais travam, com treino direto.
 
 ## Estrutura
 
@@ -68,6 +83,20 @@ static/css/app.css       estilos (tema marrom, dourado e branco)
 static/js/app1.js        lógica principal do app
 static/js/app2-5.js      efeitos, áudio e instalação
 static/js/account.js     botão Entrar com Google e sincronização do progresso
+static/js/learn/         aprendizado, um assunto por arquivo (objeto global LRN):
+  core.js                utilidades (hebraico sem pontos, embaralhar)
+  queue.js               fila de revisão intercalada (difíceis, estáveis e novas)
+  modes.js               modos da carta: hebraico, português, áudio, montar, frase
+  sentences.js           frases para as palavras, tiradas dos diálogos e leituras
+  stats.js               números do painel de domínio
+  review.js              tela de Revisão (usa os arquivos acima)
+  quick.js               sessão de 5 minutos
+  progress.js            painel "Seu domínio" na aba Baralho
+  reminders.js           lembrete diário (notificação)
+static/css/learn.css     estilos do aprendizado
+worker/push.js           envio do lembrete (Web Push com VAPID)
+scripts/vapid.mjs        gera as chaves do lembrete
+tests/js/                testes da lógica de aprendizado
 static/js/pwa.js         registra o service worker
 static/sw.js             cache offline
 static/manifest.webmanifest, static/icons/   dados e ícones do app instalável
