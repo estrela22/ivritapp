@@ -1,3 +1,4 @@
+@layer learn{
 /* Aprendizado: revisão com modos, sessão de 5 minutos, painel de domínio e lembrete.
  * Usa as cores do tema (marrom, dourado e branco). */
 :root { --lrn-gold: #e6c36a; --lrn-gold-2: #f6dd92; --lrn-gold-dk: #a9822f; --lrn-line: #4a3220; --lrn-card: #33200f; --lrn-ok: #9bc27c; --lrn-bad: #e58a73; }
@@ -55,3 +56,5 @@
 .lrn-weakrow { display: flex; align-items: center; gap: 12px; background: var(--lrn-card); border: 2px solid var(--lrn-line); border-bottom-width: 4px; border-radius: 14px; padding: 8px 12px; }
 .lrn-weakrow .he { font-size: 26px; min-width: 70px; text-align: center; color: #fff; }
 .lrn-weakrow .mut { flex: 1; min-width: 0; }
+
+}

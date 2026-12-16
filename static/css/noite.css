@@ -1,0 +1,20 @@
+/* Noite dourada: fundo escuro, tela Hoje e barra lateral. */
+@layer noite{
+:root{--bg:#fff;--card:#fff;--ink:#3c3c3c;--mut:#777;--pri:#1cb0f6;--prd:#1899d6;--sea:#58cc02;--sead:#58a700;--sun:#ffc800;--bad:#ff4b4b;--badd:#ea2b2b;--line:#e5e5e5;--pur:#ce82ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131f24;--card:#1f2c34;--ink:#f1f7fb;--mut:#9fb0ba;--line:#37464f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131f24;--card:#1f2c34;--ink:#f1f7fb;--mut:#9fb0ba;--line:#37464f;color-scheme:dark}
+:root nav{background:var(--card);border-top:2px solid var(--line);backdrop-filter:none}
+:root nav button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent);border:2px solid var(--pri)}
+@media(min-width:900px){:root main{max-width:none;margin:0;padding-left:calc(288px + env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right))}}
+:root body #stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+:root body .hd h1,:root body h2{font-family:'Frank Ruhl Libre',serif;color:#f3d98b;font-weight:700}
+:root body .btn{position:relative;overflow:hidden}
+:root body .btn::after{content:"";position:absolute;top:0;left:-50%;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:nsh 2.8s infinite}
+:root body .stat{gap:8px}
+:root body .stat>div{flex:1;text-align:center;padding:10px 4px;animation:nri .8s both}
+:root body .stat>div:nth-child(2){animation-delay:.15s}
+:root body .stat>div:nth-child(3){animation-delay:.3s}
+:root body .stat b{font-family:'Frank Ruhl Libre',serif}
+@media(min-width:900px){:root nav{gap:6px}:root nav button,:root nav button.sec{min-height:48px;margin:0;padding:12px 14px;border:2px solid transparent;border-radius:14px;background:transparent;box-shadow:none}:root nav button:not(.on):hover{background:color-mix(in srgb,var(--pri) 10%,transparent)}}
+@media(max-width:899px){:root body nav{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-bottom:8px}}
+}
