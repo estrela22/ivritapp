@@ -1,0 +1,54 @@
+/* Ajustes de design: espaçamento, hierarquia dos cartões, feedback de toque, menu de ajustes e economia de bateria.
+ * Fica na última camada, então vale sobre as paletas anteriores. */
+@layer ajustes {
+  /* ---- Nada empurra a página para o lado (a trilha da Jornada passava da tela) ---- */
+  #app { overflow-x: clip; }
+
+  /* ---- Revisão: caixas de contagem com respiro e mesma altura ---- */
+  .t-rev .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; align-items: stretch; }
+  .t-rev .stat > div { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 84px; margin: 0; }
+  .t-rev .stat b { font-size: 30px; line-height: 1.1; }
+
+  /* ---- Faixa de conquista: pequena, some sozinha ---- */
+  .bdt { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 8px 8px 14px; min-height: 0;
+    background: #33200f; border: 1px solid rgba(230,195,106,.45); border-radius: 12px; color: #f8efdc; font-size: 14px; animation: bdt-in .25s ease-out both; }
+  .bdt > span { flex: 1; min-width: 0; }
+  .bdt b { color: #f6dd92; }
+  .bdt button { min-height: 36px; min-width: 36px; border: 1px solid rgba(230,195,106,.45); background: transparent; color: #f6dd92; border-radius: 10px; font: 700 14px inherit; cursor: pointer; padding: 0 10px; }
+  @keyframes bdt-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* ---- Barra de instalar não cobre revisão nem exercícios ---- */
+  body:has(#app.t-rev) #ibar, body:has(#app.t-ex) #ibar { display: none; }
+
+  /* ---- Menu único de ajustes no topo ---- */
+  .hd .cg { right: 104px; background: transparent; color: var(--ink); font: 400 20px/1 Inter, sans-serif; }
+  .hd > .trb { display: none; }
+  #cfgp { display: none; position: absolute; right: 0; top: 52px; z-index: 40; flex-direction: column; gap: 8px; min-width: 230px;
+    padding: 12px; background: #2a1a0e; border: 2px solid #4a3220; border-bottom-width: 5px; border-radius: 16px; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+  .hd.cfg-open #cfgp { display: flex; }
+  #cfgp .trb { display: block; width: 100%; margin: 0; text-align: left; font-size: 15px; }
+  #cfgp::before { content: "Ajustes rápidos"; font: 700 14px Inter, sans-serif; color: #cdb98f; padding: 0 2px 2px; }
+
+  /* ---- Cartão da palavra: hebraico em destaque, resto discreto ---- */
+  .lrn-card .he.huge, .t-ex .he.huge { font-size: 76px; line-height: 1.15; }
+  .lrn-card .lrn-mean { font-size: 18px; font-weight: 600; color: #e9dcc0; opacity: .9; }
+  .lrn-card .tr { font-size: 14px; color: #cdb98f; opacity: .8; }
+  .lrn-card .lrn-prompt { font-size: 26px; }
+
+  /* ---- Feedback ao responder: brilho verde ao acertar, tremor ao errar ---- */
+  .opt.good, .lrn-flag.ok { animation: fb-ok .6s ease-out both; }
+  .opt.wrong, .lrn-flag.no { animation: fb-no .4s ease-in-out both; }
+  @keyframes fb-ok { 0% { box-shadow: 0 0 0 0 rgba(155,194,124,.7); } 60% { box-shadow: 0 0 0 10px rgba(155,194,124,0); } 100% { box-shadow: 0 0 18px 2px rgba(155,194,124,.35); } }
+  @keyframes fb-no { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .opt.good, .opt.wrong, .lrn-flag, .bdt { animation: none; } }
+
+  /* ---- Perfil em três grupos ---- */
+  h3.grp { margin: 26px 0 8px; font: 700 14px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #cdb98f; }
+
+  /* ---- Perfil: números em até 3 por linha, sem quebrar palavras ao meio ---- */
+  .sb .stat { flex-wrap: wrap; }
+  .sb .stat > div { flex: 1 1 28%; min-width: 0; overflow-wrap: normal; word-break: normal; }
+
+  /* ---- Fundo animado pausa: bateria baixa, economia ou tela de exercícios ---- */
+  html.eco #bgx, html.eco #stars, body:has(#app.t-ex) #bgx, body:has(#app.t-ex) #stars { display: none; }
+}

@@ -3860,8 +3860,11 @@ const pts=()=>Object.keys(S.bd||{}).reduce((a,k)=>a+(BGM[k]?BGM[k].p:0),0)+(S.xp
 function lvl(){const p=pts();let i=0;LV.forEach((l,k)=>{if(p>=l[0])i=k});const nx=LV[i+1];return{i,n:LV[i][1],p,from:LV[i][0],to:nx?nx[0]:null,nn:nx?nx[1]:''}}
 function chkBd(){if(!S.name)return;S.bd=S.bd||{};let ch=false;BG.forEach(b=>{if(!S.bd[b.id]&&b.v()>=b.g){S.bd[b.id]=today;BQ.push(b.id);ch=true}});if(ch)sv()}
 function bdClear(){BQ.length=0;R()}
+let BDT=0;
 const bdToast=()=>{if(!BQ.length||tab==='conq')return '';const L=BQ.map(i=>BGM[i]).filter(Boolean),p=L.reduce((a,b)=>a+b.p,0);
-return `<div class="card ss"><div class="row"><div><b>${L.length>1?L.length+' novas conquistas':'Nova conquista'}, +${p} pontos</b><div class="mut">${L.slice(0,4).map(b=>b.nome).join(', ')}${L.length>4?' e mais':''}</div></div><div><button class="ic" style="width:auto;border-radius:20px;padding:0 12px" onclick="go('conq')">Ver</button> <button class="ic" style="width:auto;border-radius:20px;padding:0 12px" onclick="bdClear()">OK</button></div></div></div>`};
+/* faixa discreta: some sozinha depois de alguns segundos */
+clearTimeout(BDT);BDT=setTimeout(bdClear,6000);
+return `<div class="bdt" role="status"><span><b>${L.length>1?L.length+' novas conquistas':'Nova conquista'}</b> +${p} pontos · ${L.slice(0,2).map(b=>b.nome).join(', ')}${L.length>2?' e mais':''}</span><button class="bdv" onclick="go('conq')">Ver</button><button class="bdx" onclick="bdClear()" aria-label="Fechar">✕</button></div>`};
 const lvStrip=()=>{if(tab!=='hoje')return '';const l=lvl(),pc=l.to?Math.round((l.p-l.from)/(l.to-l.from)*100):100;
 return `<div class="card"><div class="row"><div><b>Nível ${l.i+1}, ${l.n}</b><div class="mut">${l.p} pontos${l.to?', faltam '+(l.to-l.p)+' para '+l.nn:''}</div></div><button class="ic" style="width:auto;border-radius:20px;padding:0 12px" onclick="go('conq')">Conquistas</button></div><div class="bar" style="margin:8px 0 0"><i style="width:${pc}%"></i></div></div>`};
 const conqView=()=>{BQ.length=0;const l=lvl(),pc=l.to?Math.round((l.p-l.from)/(l.to-l.from)*100):100,got=BG.filter(b=>S.bd&&S.bd[b.id]).length,cats=[...new Set(BG.map(b=>b.cat))];
@@ -4331,7 +4334,11 @@ return `<h2>Aprender</h2><p class="mut">Escolha um assunto para estudar. Depois,
 const LMS2=()=>{const sj=SJL.find(x=>x.a.includes(lm));if(!sj)return LMS();return `<div class="bk"><button class="ic ch" onclick="STH=true;STS=null;R()">← Assuntos</button></div>`+(sj.a.filter(sml).length>1?`<div class="mut" style="margin-bottom:10px">${sj.a.filter(sml).map(m=>`<button class="ic ch${m===lm?' on':''}" onclick="lm='${m}';R()">${LN[m][0]}</button>`).join('')}</div>`:'')};
 
 let PO={};
-const fold=(h,open)=>{const p=h.split('<h2>');let o=p[0];for(let i=1;i<p.length;i++){const k=p[i].indexOf('</h2>'),t=p[i].slice(0,k),b=p[i].slice(k+5),pl=t.replace(/<[^>]+>/g,'').trim(),key=pl+'|'+tab,op=PO[key]!==undefined?PO[key]:open.some(x=>pl.startsWith(x));o+=`<details class="sec"${op?' open':''} ontoggle="PO[this.dataset.k]=this.open" data-k="${key}"><summary>${t}</summary><div class="sb">${b}</div></details>`}return o};
+const fold=(h,open,grp)=>{const p=h.split('<h2>');let o=p[0];const parts=[];for(let i=1;i<p.length;i++){const k=p[i].indexOf('</h2>'),t=p[i].slice(0,k),b=p[i].slice(k+5),pl=t.replace(/<[^>]+>/g,'').trim(),key=pl+'|'+tab,op=PO[key]!==undefined?PO[key]:open.some(x=>pl.startsWith(x));parts.push([pl,`<details class="sec"${op?' open':''} ontoggle="PO[this.dataset.k]=this.open" data-k="${key}"><summary>${t}</summary><div class="sb">${b}</div></details>`])}
+if(!grp)return o+parts.map(x=>x[1]).join('');
+/* grupos: cada seção vai para o grupo cujo nome de seção ela começa; o que não está listado fica no primeiro grupo marcado como padrão */
+const of=t=>{const k=grp.findIndex(g=>g[1].some(x=>t.startsWith(x)));return k<0?grp.findIndex(g=>g[2]):k};
+return o+grp.map((g,k)=>{const L=parts.filter(x=>of(x[0])===k);return L.length?`<h3 class="grp">${g[0]}</h3>`+L.map(x=>x[1]).join(''):''}).join('')};
 const jrMain=()=>{const i=jCur(),n=JN[i],U=n&&JU.find(u=>u.id===n.u),dn=S.ses&&S.ses[today];
 return `<div class="card ss"><b>Seu próximo passo</b><div class="mut" style="margin:4px 0 10px">${n?'Jornada: '+U.n+', lição '+(i+1)+' de '+JN.length:'Jornada concluída. Reveja as lições com poucas estrelas.'}</div><div class="bar" style="margin:0 0 10px"><i style="width:${Math.round(jDone()/JN.length*100)}%"></i></div><div class="two">${n?`<button class="btn" style="margin:0" onclick="jrOpenN('${n.id}')">Jogar: ${n.t}</button>`:`<button class="btn" style="margin:0" onclick="go('jor')">Abrir a jornada</button>`}<button class="btn alt" style="margin:0" onclick="ssStart()">${dn?'Repetir a sessão do dia':'Sessão do dia (35 min)'}</button></div></div>`};
 const hojeRow=()=>{const l=lvl(),st=streak(),due=Object.keys(S.box||{}).length>=20&&(!S.bk||Date.parse(today)-Date.parse(S.bk)>7*864e5);
@@ -4360,7 +4367,7 @@ conv(){return `<h2>Diálogos</h2><div class="mut">Velocidade da voz: ${[['Lenta'
 <button class="btn alt" onclick="cv=!cv;R()">${cv?'Mostrar tradução':'Modo desafio: esconder tradução'}</button>`+
 D.map((d,i)=>`<div class="card"><div class="row"><b>${d.n}</b><button class="ic" onclick="playAll(${i})" aria-label="Ouvir tudo">▶</button></div>`+d.l.map(l=>`<div class="ln" onclick="say('${l[1].replace(/'/g,'')}');mark('conversa')"><span class="who">${l[0]}</span><div class="he" style="font-size:24px">${hl(l[1])}</div>${cv?'':`<div class="mut tr">${l[2]}</div><div>${l[3]}</div>`}</div>`).join('')+`</div>`).join('')+
 `<p class="mut">Treino: cubra as falas de B, responda em voz alta e só depois toque para comparar.</p>`},
-perfil(){return fold(prf(),['Perfil','Seu progresso','Etapa atual'])},
+perfil(){return fold(prf(),['Perfil','Seu progresso','Etapa atual'],[['Conta',['Perfil','Salvamento','Perfis','Conta','Entrar']],['Estudo',['Seu progresso','Etapa','Atividade','Palavras','Checkpoints','Meta','Itens','Lembrete','Comparar','Seu desempenho'],1],['Aparelho',['Configurações','Compatibilidade']]])},
 ajuda(){return fold(ajd(),['Como usar'])},
 sessao(){return ssView()},
 quiz(){return quizView()},

@@ -3,7 +3,7 @@
 :root body .card{position:relative;padding:18px 20px;transition:transform .2s,border-color .2s,box-shadow .2s}
 :root body .wc{display:flex;flex-direction:column;gap:14px;padding:20px}
 :root body .wact .ic{width:auto;font:800 14px Nunito,system-ui,sans-serif}
-:root body .wact .ic.fl{margin-left:auto;min-height:36px;padding:0 12px;font-size:12px;font-weight:700}
+:root body .wact .ic.fl{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px;font-weight:700}
 :root body .wact .ic:active{transform:translateY(2px)}
 :root body .in{padding:14px 16px}
 :root body .sec{border-radius:20px;border:1px solid rgba(230,195,106,.26);background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}

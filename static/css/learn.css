@@ -7,7 +7,7 @@
 .lrn-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .lrn-chip {
   min-height: 36px; padding: 0 12px; border-radius: 12px; cursor: pointer;
-  font: 800 13px/1 inherit; font-family: inherit; color: #f8efdc;
+  font: 800 14px/1 inherit; font-family: inherit; color: #f8efdc;
   background: var(--lrn-card); border: 2px solid var(--lrn-line); border-bottom-width: 4px;
   transition: transform .08s, background .15s, border-color .15s;
 }

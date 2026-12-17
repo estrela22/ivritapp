@@ -2,11 +2,11 @@
 const CACHE = "hebraico-v5";
 const SHELL = [
   "/", "/manifest.webmanifest",
-  "/css/base.css", "/css/noite.css", "/css/cartoes.css", "/css/marrom.css", "/css/tatil.css", "/css/learn.css",
+  "/css/base.css", "/css/noite.css", "/css/cartoes.css", "/css/marrom.css", "/css/tatil.css", "/css/learn.css", "/css/ajustes.css",
   "/js/learn/core.js", "/js/learn/sentences.js", "/js/learn/queue.js", "/js/learn/modes.js", "/js/learn/stats.js",
   "/js/learn/review.js", "/js/learn/quick.js", "/js/learn/progress.js", "/js/learn/reminders.js",
   "/js/app1.js", "/js/app2.js", "/js/app3.js",
-  "/js/app4.js", "/js/app5.js", "/js/account.js", "/js/pwa.js",
+  "/js/app4.js", "/js/app5.js", "/js/account.js", "/js/pwa.js", "/js/ajustes.js",
   "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
 ];
 

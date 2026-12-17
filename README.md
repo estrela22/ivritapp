@@ -79,7 +79,14 @@ worker/test/e2e.mjs      teste de ponta a ponta da API
 wrangler.jsonc           configuração do Cloudflare
 app.py                   servidor Flask opcional (só arquivos estáticos)
 static/index.html        página do aplicativo (esta pasta é a que vai para a hospedagem)
-static/css/app.css       estilos (tema marrom, dourado e branco)
+static/css/base.css      variáveis, tipografia, layout e componentes (camada mais fraca; declara a ordem das camadas)
+static/css/noite.css     camada "noite dourada"
+static/css/cartoes.css   camada de cartões e caixas
+static/css/marrom.css    camada da paleta marrom, dourado e branco
+static/css/tatil.css     camada "relevo tátil" (botões grossos)
+static/css/ajustes.css   última camada: espaçamentos, hierarquia do cartão, feedback de acerto/erro, menu de ajustes, economia de bateria
+static/js/ajustes.js     menu único de ajustes e pausa do fundo com bateria baixa
+tests/visual/            snapshot.py e compare.py: capturam telas (desktop e 390px) e estilos calculados para provar que mexer no CSS não mudou nada sem querer
 static/js/app1.js        lógica principal do app
 static/js/app2-5.js      efeitos, áudio e instalação
 static/js/account.js     botão Entrar com Google e sincronização do progresso
@@ -93,7 +100,9 @@ static/js/learn/         aprendizado, um assunto por arquivo (objeto global LRN)
   quick.js               sessão de 5 minutos
   progress.js            painel "Seu domínio" na aba Baralho
   reminders.js           lembrete diário (notificação)
-static/css/learn.css     estilos do aprendizado
+static/css/learn.css     estilos do aprendizado (camada própria)
+
+O CSS usa `@layer`: cada arquivo é uma camada e a ordem declarada em `base.css` decide quem vence. Não use mais `html:root:root` nem `!important` para ganhar de outra regra; coloque a regra na camada certa (mudanças novas vão em `ajustes.css`).
 worker/push.js           envio do lembrete (Web Push com VAPID)
 scripts/vapid.mjs        gera as chaves do lembrete
 tests/js/                testes da lógica de aprendizado
